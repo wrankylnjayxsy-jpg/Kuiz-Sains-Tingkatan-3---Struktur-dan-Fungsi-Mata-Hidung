@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuiz Sains Tingkatan 3</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px system-ui;background:#eef4fa;color:#14283d;margin:0}
+main{max-width:850px;margin:auto;padding:20px}
+header,section,article{background:white;border-radius:16px;padding:20px;margin-bottom:14px}
+header{background:#12365a;color:white}
+h1{margin:0}
+button{background:#125c91;color:white;border:0;border-radius:9px;padding:13px 20px;font:inherit;cursor:pointer}
+input[type=text]{padding:12px;border:1px solid #aab9c9;border-radius:8px;width:100%;font:inherit;margin:6px 0 14px}
+label.opt{display:block;padding:10px;background:#f2f6fa;margin:6px 0;border-radius:8px;cursor:pointer}
+input[type=radio]{margin-right:10px}
+#bar{position:sticky;top:0;background:#12365a;color:white;padding:12px;z-index:2;border-radius:8px;display:flex;justify-content:space-between;margin-bottom:14px}
+.good{color:#16733b}.bad{color:#a52626}
+small{color:#52677c}
+progress{width:100%;height:18px}
+.score{font-size:2em;font-weight:700;margin:.3em 0}
+button.alt{background:#5b6f82}
+.confirm{background:#fff7e0;border:1px solid #e0c46a;border-radius:12px;padding:16px;margin-top:12px}
+[hidden]{display:none!important}
+@media print{body{background:white}button,#bar{display:none!important}article{break-inside:avoid;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <small style="color:#cce6ff">SAINS TINGKATAN 3 • BAB 1</small>
+  <h1>Struktur dan Fungsi Mata &amp; Hidung</h1>
+  <p>30 soalan · 20 minit · 30 markah</p>
+</header>
+
+<section id="intro">
+  <label>Nama murid<input id="nama" type="text" autocomplete="off"></label>
+  <label>Kelas<input id="kelas" type="text" autocomplete="off"></label>
+  <p>Jawab semua soalan. Jawapan dan huraian hanya dipaparkan selepas penghantaran. Kuiz dihantar secara automatik apabila masa tamat.</p>
+  <p id="err" class="bad" hidden>Isi nama dan kelas dahulu.</p>
+  <button onclick="start()">Mula kuiz</button>
+</section>
+
+<div id="quiz" hidden>
+  <div id="bar"><b id="clock"></b><span id="count"></span></div>
+  <div id="questions"></div>
+  <button id="submitBtn" onclick="askSubmit()">Hantar jawapan</button>
+  <div id="confirmBox" class="confirm" hidden>
+    <p id="confirmMsg"></p>
+    <button onclick="finish(false)">Ya, hantar</button>
+    <button class="alt" onclick="cancelSubmit()">Kembali</button>
+  </div>
+</div>
+
+<section id="result" hidden></section>
+</main>
+
+<script>
+const Q=[{"t": "Mata", "s": "Apakah organ deria penglihatan?", "o": ["Telinga", "Hidung", "Lidah", "Mata"], "k": 3, "e": "Mata mengesan rangsangan cahaya."}, {"t": "Mata", "s": "Bahagian manakah membiaskan cahaya ketika memasuki mata?", "o": ["Saraf optik", "Sklera", "Kornea", "Retina"], "k": 2, "e": "Kornea membiaskan cahaya yang masuk."}, {"t": "Mata", "s": "Apakah fungsi iris?", "o": ["Mengesan bau", "Melindungi retina daripada darah", "Menghasilkan impuls visual", "Mengawal saiz pupil"], "k": 3, "e": "Iris mengawal saiz pupil dan jumlah cahaya masuk."}, {"t": "Mata", "s": "Apakah pupil?", "o": ["Lapisan putih mata", "Otot mata", "Bukaan di tengah iris", "Saraf mata"], "k": 2, "e": "Pupil ialah bukaan yang membenarkan cahaya masuk."}, {"t": "Mata", "s": "Bahagian yang memfokuskan cahaya pada retina ialah", "o": ["Sklera", "Koroid", "Saraf optik", "Kanta mata"], "k": 3, "e": "Kanta membiaskan cahaya untuk memfokuskan imej."}, {"t": "Mata", "s": "Di manakah fotoreseptor berada?", "o": ["Kornea", "Pupil", "Iris", "Retina"], "k": 3, "e": "Retina mengandungi fotoreseptor."}, {"t": "Mata", "s": "Apakah fungsi saraf optik?", "o": ["Membiaskan cahaya", "Mengawal saiz pupil", "Menghantar impuls saraf ke otak", "Menghasilkan mukus"], "k": 2, "e": "Saraf optik membawa impuls ke otak."}, {"t": "Mata", "s": "Lapisan putih yang melindungi mata ialah", "o": ["Retina", "Kanta", "Sklera", "Iris"], "k": 2, "e": "Sklera melindungi dan mengekalkan bentuk mata."}, {"t": "Mata", "s": "Apakah fungsi pigmen gelap pada koroid?", "o": ["Menyerap cahaya berlebihan", "Membesarkan pupil", "Menghasilkan air mata", "Mengesan bau"], "k": 0, "e": "Pigmen gelap mengurangkan pantulan cahaya dalam mata."}, {"t": "Mata", "s": "Bintik buta tidak mempunyai", "o": ["Salur darah", "Tisu", "Fotoreseptor", "Saraf optik"], "k": 2, "e": "Bintik buta ialah tempat saraf optik keluar dan tiada fotoreseptor."}, {"t": "Mata", "s": "Apabila cahaya terang, pupil menjadi", "o": ["Legap", "Lebih besar", "Berwarna putih", "Lebih kecil"], "k": 3, "e": "Pupil mengecil untuk mengurangkan cahaya masuk."}, {"t": "Mata", "s": "Apakah sifat imej yang terbentuk pada retina?", "o": ["Maya dan songsang", "Nyata dan tegak", "Maya dan tegak", "Nyata, songsang dan lebih kecil"], "k": 3, "e": "Sistem optik mata membentuk imej nyata dan songsang yang lebih kecil bagi objek biasa."}, {"t": "Hidung", "s": "Apakah rangsangan bagi deria bau?", "o": ["Tekanan", "Cahaya", "Bahan kimia dalam udara", "Bunyi"], "k": 2, "e": "Molekul bahan kimia merangsang reseptor bau."}, {"t": "Hidung", "s": "Di manakah reseptor bau terletak?", "o": ["Lubang telinga", "Bahagian bawah tekak", "Lidah", "Bahagian atas rongga hidung"], "k": 3, "e": "Reseptor bau berada pada kawasan olfaktori di bahagian atas rongga hidung."}, {"t": "Hidung", "s": "Apakah fungsi mukus dalam pengesanan bau?", "o": ["Melarutkan bahan kimia bau", "Memfokuskan cahaya", "Menghantar darah", "Menghasilkan bunyi"], "k": 0, "e": "Bahan kimia bau larut dalam mukus sebelum merangsang reseptor."}, {"t": "Hidung", "s": "Apakah yang dihantar oleh reseptor bau melalui saraf?", "o": ["Udara", "Impuls saraf", "Mukus", "Cahaya"], "k": 1, "e": "Rangsangan kimia ditukarkan kepada impuls saraf."}, {"t": "Hidung", "s": "Organ manakah mentafsir impuls bau?", "o": ["Jantung", "Hidung sahaja", "Paru-paru", "Otak"], "k": 3, "e": "Otak mentafsir impuls sebagai bau."}, {"t": "Hidung", "s": "Mengapakah selesema boleh mengurangkan kepekaan bau?", "o": ["Pupil mengecil", "Kanta menjadi tebal", "Mukus berlebihan menghalang bahan kimia sampai ke reseptor", "Retina rosak"], "k": 2, "e": "Hidung tersumbat mengurangkan akses molekul bau kepada reseptor."}, {"t": "Hidung", "s": "Apakah fungsi bulu hidung?", "o": ["Menghasilkan impuls visual", "Mengepam darah", "Mengesan cahaya", "Menapis zarah habuk"], "k": 3, "e": "Bulu hidung membantu menapis zarah besar."}, {"t": "Hidung", "s": "Urutan pengesanan bau yang betul ialah", "o": ["Bahan kimia → mukus → reseptor bau → impuls → otak", "Otak → mukus → udara", "Mukus → otak → reseptor", "Reseptor → cahaya → otak"], "k": 0, "e": "Bahan kimia larut dalam mukus dan merangsang reseptor sebelum impuls dihantar ke otak."}, {"t": "Mata", "s": "Lapisan peka cahaya pada mata ialah ____.", "o": null, "k": ["retina"], "e": "Retina mengandungi fotoreseptor."}, {"t": "Mata", "s": "Bukaan di tengah iris dinamakan ____.", "o": null, "k": ["pupil"], "e": "Pupil membenarkan cahaya masuk."}, {"t": "Mata", "s": "Bahagian berwarna pada mata ialah ____.", "o": null, "k": ["iris"], "e": "Iris mengawal saiz pupil."}, {"t": "Mata", "s": "Saraf yang membawa impuls penglihatan ialah saraf ____.", "o": null, "k": ["optik"], "e": "Saraf optik membawa impuls ke otak."}, {"t": "Mata", "s": "Lapisan lutsinar di hadapan mata ialah ____.", "o": null, "k": ["kornea"], "e": "Kornea membiaskan cahaya."}, {"t": "Hidung", "s": "Bahan kimia bau larut dalam ____.", "o": null, "k": ["mukus", "lendir", "mucus"], "e": "Mukus melarutkan bahan kimia bau."}, {"t": "Hidung", "s": "Struktur yang mengesan rangsangan bau ialah ____.", "o": null, "k": ["reseptor bau", "reseptor olfaktori"], "e": "Reseptor bau mengesan bahan kimia."}, {"t": "Hidung", "s": "Reseptor bau terletak di bahagian ____ rongga hidung.", "o": null, "k": ["atas"], "e": "Reseptor bau terletak di bahagian atas rongga hidung."}, {"t": "Hidung", "s": "Impuls bau ditafsirkan oleh ____.", "o": null, "k": ["otak"], "e": "Otak mentafsir impuls bau."}, {"t": "Hidung", "s": "Bulu hidung membantu menapis ____.", "o": null, "k": ["habuk", "debu", "zarah habuk"], "e": "Bulu hidung menapis zarah besar."}];
+
+let V=[],info={nama:'',kelas:''},deadline,started,timer,done=false,records=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function shuffle(a){
+  const r=a.slice();
+  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
+  return r;
+}
+
+function start(){
+  const nama=$('nama').value.trim(),kelas=$('kelas').value.trim();
+  if(!nama||!kelas){$('err').hidden=false;return}
+  info={nama,kelas};
+  // Susunan pilihan jawapan diacak supaya kunci jawapan tidak berpola
+  V=Q.map(q=>{
+    if(!q.o)return q;
+    const idx=shuffle(q.o.map((_,i)=>i));
+    return {...q,o:idx.map(i=>q.o[i]),k:idx.indexOf(q.k)};
+  });
+  $('intro').hidden=true;
+  $('quiz').hidden=false;
+  $('questions').innerHTML=V.map((q,i)=>
+    (i===0?'<h2>Bahagian A: Objektif</h2>':i===20?'<h2>Bahagian B: Isi tempat kosong</h2>':'')+
+    '<article><b>'+(i+1)+'. '+esc(q.s)+'</b>'+
+    (q.o
+      ?q.o.map((o,j)=>'<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'">'+'ABCD'[j]+'. '+esc(o)+'</label>').join('')
+      :'<input type="text" id="q'+i+'" placeholder="Taip jawapan" autocomplete="off" autocapitalize="off" spellcheck="false">')+
+    '</article>'
+  ).join('');
+  started=Date.now();
+  deadline=started+1200000;
+  timer=setInterval(tick,250);
+  $('questions').addEventListener('input',tick);
+  window.addEventListener('beforeunload',e=>{if(!done){e.preventDefault();e.returnValue=''}});
+  window.scrollTo(0,0);
+  tick();
+}
+
+function answer(i){
+  return V[i].o
+    ?(document.querySelector('input[name=q'+i+']:checked')?.value??'')
+    :$('q'+i).value.trim();
+}
+
+function tick(){
+  if(done)return;
+  const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  $('clock').textContent='Baki masa '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('count').textContent=V.filter((q,i)=>answer(i)!=='').length+'/30 dijawab';
+  if(!s)finish(true);
+}
+
+function norm(s){return s.toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!]$/,'')}
+
+function askSubmit(){
+  if(done)return;
+  const left=V.filter((q,i)=>answer(i)==='').length;
+  $('confirmMsg').textContent=left?('Masih ada '+left+' soalan belum dijawab. Hantar sekarang?'):'Semua soalan telah dijawab. Hantar sekarang?';
+  $('submitBtn').hidden=true;
+  $('confirmBox').hidden=false;
+  $('confirmBox').scrollIntoView({block:'center'});
+}
+
+function cancelSubmit(){
+  $('confirmBox').hidden=true;
+  $('submitBtn').hidden=false;
+}
+
+function finish(auto){
+  if(done)return;
+  done=true;
+  clearInterval(timer);
+  const elapsed=Math.min(1200,Math.floor((Date.now()-started)/1000));
+  records=V.map((q,i)=>{
+    const v=answer(i);
+    const ok=v!==''&&(q.o?Number(v)===q.k:q.k.includes(norm(v)));
+    return {i:i+1,t:q.t,s:q.s,v:v===''?'Tidak dijawab':q.o?q.o[Number(v)]:v,k:q.o?q.o[q.k]:q.k[0],ok,e:q.e,blank:v===''};
+  });
+  const score=records.filter(r=>r.ok).length,pct=Math.round(score/30*100);
+  $('quiz').hidden=true;
+  $('result').hidden=false;
+  const groups=['Bahagian A','Bahagian B',...new Set(Q.map(q=>q.t))];
+  $('result').innerHTML=
+    '<h2>Laporan pencapaian</h2><p>'+esc(info.nama)+' • '+esc(info.kelas)+'</p>'+
+    '<div class="score">'+score+'/30 ('+pct+'%)</div>'+
+    '<p>Masa: '+Math.floor(elapsed/60)+' min '+elapsed%60+' saat'+(auto?' • Masa tamat':'')+'</p>'+
+    '<p>Betul: '+score+' | Salah: '+records.filter(r=>!r.ok&&!r.blank).length+' | Tidak dijawab: '+records.filter(r=>r.blank).length+'</p>'+
+    '<p>Tahap latihan: '+(pct>=80?'Baik sekali':pct>=60?'Memuaskan':pct>=40?'Perlu pengukuhan':'Perlu bimbingan')+'</p>'+
+    groups.map((g,j)=>{
+      const rs=records.filter(r=>j===0?r.i<=20:j===1?r.i>20:r.t===g),n=rs.filter(r=>r.ok).length;
+      return '<p>'+esc(g)+' — '+n+'/'+rs.length+'<progress max="'+rs.length+'" value="'+n+'"></progress></p>';
+    }).join('')+
+    '<button onclick="csv()">Eksport CSV</button> <button onclick="window.print()">Cetak laporan</button>'+
+    '<h2>Semakan jawapan</h2>'+
+    records.map(r=>'<article><b class="'+(r.ok?'good':'bad')+'">'+r.i+'. '+(r.ok?'Betul':'Salah')+'</b><p>'+esc(r.s)+'</p>Jawapan anda: '+esc(r.v)+'<br>Jawapan betul: '+esc(r.k)+'<p>'+esc(r.e)+'</p></article>').join('')+
+    '<button onclick="location.reload()">Cuba semula</button>';
+  window.scrollTo(0,0);
+  window.elapsed=elapsed;
+}
+
+function csv(){
+  const rows=[['Nama','Kelas','Masa (saat)','Soalan','Topik','Jawapan murid','Jawapan betul','Markah'],
+    ...records.map(r=>[info.nama,info.kelas,window.elapsed,r.i,r.t,r.v,r.k,r.ok?1:0])];
+  // Awalan ' mengelak suntikan formula dalam Excel
+  const cell=v=>'"'+String(v).replace(/^[=+@\-\t\r]/,"'$&").replace(/"/g,'""')+'"';
+  const b=new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='Keputusan_Mata_Hidung_'+info.nama.replace(/[^\w-]+/g,'_')+'.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+</script>
+</body>
+</html>
